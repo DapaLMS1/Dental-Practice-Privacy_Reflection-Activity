@@ -1,378 +1,446 @@
-import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Users, Lock, Eye, CheckCircle, AlertCircle, ArrowLeftRight, CheckSquare, FileText, ChevronRight } from 'lucide-react';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dental Privacy Learning Activity</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #F2F2F2; }
+        .animate-fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
 
-// Brand Colors stored as constants for easy reuse
-const COLORS = {
-  brandDark: '#532A8C',
-  brandLight: '#9D8ABB',
-  brandGreen: '#7ABF49',
-  brandLightGreen: '#96BF78',
-  bg: '#F2F2F2',
-  accent: '#C3ACE8'
-};
+    <script type="text/babel">
+        const { useState, useEffect } = React;
 
-const App = () => {
-  return (
-    <div className="min-h-screen font-sans text-gray-800 pb-6" style={{ backgroundColor: COLORS.bg }}>
-      <Header />
-      <main className="max-w-6xl mx-auto px-4 py-4 space-y-6">
-        <ScenarioSection />
-        <MatchingGame />
-        <QuizSection />
-      </main>
-      <Footer />
-    </div>
-  );
-};
+        // --- Icons (Inline SVGs to avoid build dependencies) ---
+        const IconWrapper = ({ children, color, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={color || "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {children}
+            </svg>
+        );
 
-// --- Sub Components ---
+        const ShieldCheck = (props) => (
+            <IconWrapper {...props}>
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+            </IconWrapper>
+        );
+        const Users = (props) => (
+            <IconWrapper {...props}>
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </IconWrapper>
+        );
+        const Eye = (props) => (
+            <IconWrapper {...props}>
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+            </IconWrapper>
+        );
+        const CheckCircle = (props) => (
+            <IconWrapper {...props}>
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+            </IconWrapper>
+        );
+        const AlertCircle = (props) => (
+            <IconWrapper {...props}>
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </IconWrapper>
+        );
+        const ArrowLeftRight = (props) => (
+            <IconWrapper {...props}>
+                <path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>
+            </IconWrapper>
+        );
+        const CheckSquare = (props) => (
+            <IconWrapper {...props}>
+                <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </IconWrapper>
+        );
 
-const Header = () => (
-  <header className="text-white shadow-md sticky top-0 z-50" style={{ backgroundColor: COLORS.brandDark }}>
-    <div className="max-w-6xl mx-auto px-4 py-3">
-      <div className="flex items-start sm:items-center space-x-3">
-        <ShieldCheck className="w-8 h-8 flex-shrink-0" style={{ color: COLORS.brandGreen }} />
-        <div>
-          <h1 className="text-xl font-bold leading-tight">Why it matters</h1>
-          <p className="text-sm opacity-90 mt-1 font-light max-w-2xl">
-            As a Dental Assistant, you are responsible for keeping patient information safe.
-          </p>
-        </div>
-      </div>
-    </div>
-  </header>
-);
 
-const Footer = () => (
-  <footer className="py-4 mt-auto text-center" style={{ backgroundColor: COLORS.brandDark, color: COLORS.accent }}>
-    <div className="max-w-6xl mx-auto px-4">
-      <p className="text-xs">Keep Patient Data Safe.</p>
-    </div>
-  </footer>
-);
+        // --- Main App Logic ---
 
-// --- Activity 1: Scenarios ---
+        const COLORS = {
+            brandDark: '#532A8C',
+            brandLight: '#9D8ABB',
+            brandGreen: '#7ABF49',
+            brandLightGreen: '#96BF78',
+            bg: '#F2F2F2',
+            accent: '#C3ACE8'
+        };
 
-const ScenarioSection = () => {
-  const [revealed, setRevealed] = useState({ a: false, b: false, c: false });
-  const [scenarioCSelection, setScenarioCSelection] = useState("");
+        const App = () => {
+            return (
+                <div className="min-h-screen font-sans text-gray-800 pb-6" style={{ backgroundColor: COLORS.bg }}>
+                    <Header />
+                    <main className="max-w-6xl mx-auto px-4 py-4 space-y-6">
+                        <ScenarioSection />
+                        <MatchingGame />
+                        <QuizSection />
+                    </main>
+                    <Footer />
+                </div>
+            );
+        };
 
-  const toggleReveal = (key) => {
-    setRevealed(prev => ({ ...prev, [key]: !prev[key] }));
-  };
+        const Header = () => (
+            <header className="text-white shadow-md sticky top-0 z-50" style={{ backgroundColor: COLORS.brandDark }}>
+                <div className="max-w-6xl mx-auto px-4 py-3">
+                    <div className="flex items-start sm:items-center space-x-3">
+                        <div className="flex-shrink-0">
+                            <ShieldCheck color={COLORS.brandGreen} className="w-8 h-8" />
+                        </div>
+                        <div>
+                            <h1 className="text-xl font-bold leading-tight">Why it matters</h1>
+                            <p className="text-sm opacity-90 mt-1 font-light max-w-2xl">
+                                As a Dental Assistant, you are responsible for keeping patient information safe.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+        );
 
-  return (
-    <section className="space-y-3">
-      <SectionHeader icon={<Users className="w-4 h-4" />} title="Part 1: Scenario Analysis" />
-      
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        
-        {/* Scenario A */}
-        <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 hover:shadow-md transition-all" style={{ borderColor: COLORS.brandGreen }}>
-          <div className="flex justify-between items-start mb-2">
-            <h4 className="font-bold text-md" style={{ color: COLORS.brandDark }}>A: Busy Front Desk</h4>
-            <span className="bg-gray-100 text-gray-700 text-[10px] px-2 py-0.5 rounded font-semibold">Reception</span>
-          </div>
-          <div className="bg-blue-50 p-2 rounded border border-blue-100 text-gray-700 text-sm mb-3">
-            Mr. Jones is booking in while Mrs. Smith waits nearby. Noticing the cold sore Mr. Jones had last week is clearing up, you ask if the cream you suggested worked. He looks uncomfortable. Meanwhile, Mrs. Smith's file lies open on the counter.
-          </div>
-          <div className="space-y-2">
-            <p className="font-semibold text-xs text-gray-700">1. Identify two mistakes.</p>
-            <textarea className="w-full p-2 border border-gray-300 rounded focus:ring-1 focus:outline-none text-xs" rows="2" placeholder="Your answer..." style={{ borderColor: COLORS.brandLight }} />
-            
-            <button onClick={() => toggleReveal('a')} className="text-xs font-semibold flex items-center transition-colors hover:opacity-80" style={{ color: COLORS.brandDark }}>
-              <Eye className="w-3 h-3 mr-1" />
-              {revealed.a ? 'Hide Answer' : 'Reveal Answer'}
-            </button>
+        const Footer = () => (
+            <footer className="py-4 mt-auto text-center" style={{ backgroundColor: COLORS.brandDark, color: COLORS.accent }}>
+                <div className="max-w-6xl mx-auto px-4">
+                    <p className="text-xs">Keep Patient Data Safe.</p>
+                </div>
+            </footer>
+        );
 
-            {revealed.a && (
-              <div className="bg-green-50 p-2 rounded border text-xs text-gray-800 animate-in fade-in" style={{ borderColor: COLORS.brandLightGreen }}>
-                <strong>Correct:</strong> Discussing sensitive medical details within earshot of others & leaving files visible.
-                <em className="block mt-1" style={{ color: COLORS.brandDark }}>Fix: Be discreet and keep files hidden.</em>
-              </div>
-            )}
-          </div>
-        </div>
+        const ScenarioSection = () => {
+            const [revealed, setRevealed] = useState({ a: false, b: false, c: false });
+            const [scenarioCSelection, setScenarioCSelection] = useState("");
 
-        {/* Scenario B */}
-        <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 hover:shadow-md transition-all" style={{ borderColor: COLORS.brandDark }}>
-          <div className="flex justify-between items-start mb-2">
-            <h4 className="font-bold text-md" style={{ color: COLORS.brandDark }}>B: Concerned Spouse</h4>
-            <span className="bg-gray-100 text-gray-700 text-[10px] px-2 py-0.5 rounded font-semibold">Family</span>
-          </div>
-          <div className="bg-blue-50 p-2 rounded border border-blue-100 text-gray-700 text-sm mb-3">
-             Mr. and Mrs. Lee are new patients you haven't formally met. Mr. Lee calls: "Hi, I'm Mr. Lee. My wife needs her X-rays for the surgeon, please email them to me." You only have Mrs. Lee's email on file.
-          </div>
-          <div className="space-y-2">
-            <p className="font-semibold text-xs text-gray-700">1. Send records to Mr. Lee?</p>
-            <div className="flex gap-2 text-xs">
-               {['Yes', 'No'].map((opt) => (
-                 <label key={opt} className="flex items-center space-x-1 cursor-pointer">
-                   <input type="radio" name="scenario_b" className="accent-purple-800" />
-                   <span>{opt === 'Yes' ? 'Yes, for the surgeon.' : 'No, need consent.'}</span>
-                 </label>
-               ))}
+            const toggleReveal = (key) => {
+                setRevealed(prev => ({ ...prev, [key]: !prev[key] }));
+            };
+
+            return (
+                <section className="space-y-3">
+                    <SectionHeader icon={<Users className="w-4 h-4" />} title="Part 1: Scenario Analysis" />
+                    
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        
+                        {/* Scenario A */}
+                        <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 hover:shadow-md transition-all" style={{ borderColor: COLORS.brandGreen }}>
+                            <div className="flex justify-between items-start mb-2">
+                                <h4 className="font-bold text-md" style={{ color: COLORS.brandDark }}>A: Busy Front Desk</h4>
+                                <span className="bg-gray-100 text-gray-700 text-[10px] px-2 py-0.5 rounded font-semibold">Reception</span>
+                            </div>
+                            <div className="bg-blue-50 p-2 rounded border border-blue-100 text-gray-700 text-sm mb-3">
+                                Mr. Jones is booking in while Mrs. Smith waits nearby. Noticing the cold sore Mr. Jones had last week is clearing up, you ask if the cream you suggested worked. He looks uncomfortable. Meanwhile, Mrs. Smith's file lies open on the counter.
+                            </div>
+                            <div className="space-y-2">
+                                <p className="font-semibold text-xs text-gray-700">1. Identify two mistakes.</p>
+                                <textarea className="w-full p-2 border border-gray-300 rounded focus:ring-1 focus:outline-none text-xs" rows="2" placeholder="Your answer..." style={{ borderColor: COLORS.brandLight }} />
+                                
+                                <button onClick={() => toggleReveal('a')} className="text-xs font-semibold flex items-center transition-colors hover:opacity-80" style={{ color: COLORS.brandDark }}>
+                                    <div className="mr-1"><Eye className="w-3 h-3" /></div>
+                                    {revealed.a ? 'Hide Answer' : 'Reveal Answer'}
+                                </button>
+
+                                {revealed.a && (
+                                    <div className="bg-green-50 p-2 rounded border text-xs text-gray-800 animate-in fade-in" style={{ borderColor: COLORS.brandLightGreen }}>
+                                        <strong>Correct:</strong> Discussing sensitive medical details within earshot of others & leaving files visible.
+                                        <em className="block mt-1" style={{ color: COLORS.brandDark }}>Fix: Be discreet and keep files hidden.</em>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Scenario B */}
+                        <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 hover:shadow-md transition-all" style={{ borderColor: COLORS.brandDark }}>
+                            <div className="flex justify-between items-start mb-2">
+                                <h4 className="font-bold text-md" style={{ color: COLORS.brandDark }}>B: Concerned Spouse</h4>
+                                <span className="bg-gray-100 text-gray-700 text-[10px] px-2 py-0.5 rounded font-semibold">Family</span>
+                            </div>
+                            <div className="bg-blue-50 p-2 rounded border border-blue-100 text-gray-700 text-sm mb-3">
+                                Mr. and Mrs. Lee are new patients you haven't formally met. Mr. Lee calls: "Hi, I'm Mr. Lee. My wife needs her X-rays for the surgeon, please email them to me." You only have Mrs. Lee's email on file.
+                            </div>
+                            <div className="space-y-2">
+                                <p className="font-semibold text-xs text-gray-700">1. Send records to Mr. Lee?</p>
+                                <div className="flex gap-2 text-xs">
+                                    {['Yes', 'No'].map((opt) => (
+                                        <label key={opt} className="flex items-center space-x-1 cursor-pointer">
+                                            <input type="radio" name="scenario_b" className="accent-purple-800" />
+                                            <span>{opt === 'Yes' ? 'Yes, for the surgeon.' : 'No, need consent.'}</span>
+                                        </label>
+                                    ))}
+                                </div>
+                                
+                                <button onClick={() => toggleReveal('b')} className="text-xs font-semibold flex items-center transition-colors hover:opacity-80" style={{ color: COLORS.brandDark }}>
+                                    <div className="mr-1"><Eye className="w-3 h-3" /></div>
+                                    {revealed.b ? 'Hide Answer' : 'Reveal Answer'}
+                                </button>
+
+                                {revealed.b && (
+                                    <div className="bg-green-50 p-2 rounded border text-xs text-gray-800 animate-in fade-in" style={{ borderColor: COLORS.brandLightGreen }}>
+                                        <strong>No.</strong> You cannot share info without individual consent. You must call Mrs. Lee using the email/number on file to verify the request first.
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Scenario C */}
+                        <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 hover:shadow-md transition-all" style={{ borderColor: COLORS.accent }}>
+                            <div className="flex justify-between items-start mb-2">
+                                <h4 className="font-bold text-md" style={{ color: COLORS.brandDark }}>C: The Interpreter</h4>
+                                <span className="bg-gray-100 text-gray-700 text-[10px] px-2 py-0.5 rounded font-semibold">Diversity</span>
+                            </div>
+                            <div className="bg-blue-50 p-2 rounded border border-blue-100 text-gray-700 text-sm mb-3">
+                                A patient arrives with a professional interpreter to help communicate.
+                            </div>
+                            <div className="space-y-2">
+                                <div>
+                                    <p className="font-semibold text-xs text-gray-700 mb-1">What must they do first?</p>
+                                    <select 
+                                        className="w-full p-1.5 border border-gray-300 rounded focus:ring-1 focus:outline-none text-xs bg-white"
+                                        value={scenarioCSelection}
+                                        onChange={(e) => setScenarioCSelection(e.target.value)}
+                                    >
+                                        <option value="">Select action...</option>
+                                        <option value="driver">Show driver's licence</option>
+                                        <option value="confidentiality">Sign confidentiality agreement</option>
+                                        <option value="deposit">Pay deposit</option>
+                                    </select>
+                                </div>
+
+                                {scenarioCSelection && (
+                                    <div className={`p-2 rounded border text-xs animate-in fade-in ${scenarioCSelection === 'confidentiality' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'}`}>
+                                        {scenarioCSelection === 'confidentiality' ? (
+                                            <React.Fragment><strong>Correct!</strong> They must sign a confidentiality agreement.</React.Fragment>
+                                        ) : (
+                                            <React.Fragment><strong>Incorrect.</strong> Think about legal protection.</React.Fragment>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+            );
+        };
+
+        const MatchingGame = () => {
+            const definitions = [
+                { text: "Patient's right to control their own info.", type: "Privacy" },
+                { text: "Your duty to protect shared info.", type: "Confidentiality" },
+                { text: "Golden Rule: If not necessary, don't collect.", type: "Privacy" },
+                { text: "Interpreter signing a non-disclosure.", type: "Confidentiality" }
+            ];
+
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [feedback, setFeedback] = useState(null); 
+            const [isComplete, setIsComplete] = useState(false);
+
+            const handleGuess = (type) => {
+                if (isComplete) return;
+
+                if (type === definitions[currentIndex].type) {
+                    setFeedback('correct');
+                    setTimeout(() => {
+                        setFeedback(null);
+                        if (currentIndex < definitions.length - 1) {
+                            setCurrentIndex(prev => prev + 1);
+                        } else {
+                            setIsComplete(true);
+                        }
+                    }, 800);
+                } else {
+                    setFeedback('incorrect');
+                    setTimeout(() => setFeedback(null), 800);
+                }
+            };
+
+            const resetGame = () => {
+                setCurrentIndex(0);
+                setIsComplete(false);
+                setFeedback(null);
+            };
+
+            return (
+                <section className="space-y-3">
+                    <SectionHeader icon={<ArrowLeftRight className="w-4 h-4" />} title="Part 2: Privacy vs. Confidentiality" />
+
+                    <div className="bg-white p-4 rounded-lg shadow-md text-center relative overflow-hidden min-h-[180px] flex flex-col justify-center">
+                        <div className="absolute top-0 left-0 w-full h-1" style={{ backgroundColor: COLORS.brandLight }}></div>
+
+                        {isComplete ? (
+                            <div className="animate-in zoom-in duration-300">
+                                <div className="mx-auto mb-2 flex justify-center"><CheckCircle color={COLORS.brandGreen} className="w-10 h-10" /></div>
+                                <h3 className="text-lg font-bold mb-1">All Matched!</h3>
+                                <button onClick={resetGame} className="text-xs underline hover:text-purple-700">Play Again</button>
+                            </div>
+                        ) : (
+                            <div className="transition-all duration-300">
+                                <p className="text-xs uppercase tracking-widest font-bold mb-2 text-gray-400">
+                                    {currentIndex + 1} / {definitions.length}
+                                </p>
+                                
+                                <h4 className="text-lg font-bold mb-4 min-h-[3rem] flex items-center justify-center px-4" style={{ color: COLORS.brandDark }}>
+                                    "{definitions[currentIndex].text}"
+                                </h4>
+
+                                <div className="grid grid-cols-2 gap-3 max-w-xs mx-auto">
+                                    <button 
+                                        onClick={() => handleGuess('Privacy')}
+                                        className={`py-2 px-4 rounded border-2 font-bold text-sm transition-all transform hover:-translate-y-0.5 ${feedback === 'incorrect' ? 'animate-shake' : ''}`}
+                                        style={{ borderColor: COLORS.brandDark, color: COLORS.brandDark }}
+                                    >
+                                        Privacy
+                                    </button>
+                                    <button 
+                                        onClick={() => handleGuess('Confidentiality')}
+                                        className={`py-2 px-4 rounded border-2 font-bold text-sm transition-all transform hover:-translate-y-0.5 ${feedback === 'incorrect' ? 'animate-shake' : ''}`}
+                                        style={{ borderColor: COLORS.brandGreen, color: COLORS.brandGreen }}
+                                    >
+                                        Confidentiality
+                                    </button>
+                                </div>
+
+                                {feedback === 'correct' && (
+                                    <div className="mt-2 font-bold text-sm animate-bounce" style={{ color: COLORS.brandGreen }}>Correct!</div>
+                                )}
+                                {feedback === 'incorrect' && (
+                                    <div className="mt-2 font-bold text-sm text-red-500 animate-pulse">Try Again!</div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </section>
+            );
+        };
+
+        const QuizSection = () => {
+            const [answers, setAnswers] = useState({});
+            const [submitted, setSubmitted] = useState(false);
+
+            const questions = [
+                { id: 'q1', text: "If a patient asks for a copy of their own X-rays, we are legally required to give it to them.", correct: 'true' },
+                { id: 'q2', text: "We can use patient email addresses for marketing purposes without asking, as long as they are already patients.", correct: 'false' },
+                { id: 'q3', text: "The \"Golden Rule\": If it isn't necessary for treatment, don't collect it.", correct: 'true' },
+                { id: 'q4', text: "Breaching privacy is just \"bad manners,\" but it is not illegal.", correct: 'false' }
+            ];
+
+            const handleSelect = (qId, val) => {
+                if (submitted) setSubmitted(false); 
+                setAnswers(prev => ({ ...prev, [qId]: val }));
+            };
+
+            const getScore = () => {
+                let score = 0;
+                questions.forEach(q => {
+                    if (answers[q.id] === q.correct) score++;
+                });
+                return score;
+            };
+
+            return (
+                <section className="space-y-3">
+                    <SectionHeader icon={<CheckSquare className="w-4 h-4" />} title="Part 3: Compliance Checklist" />
+                    
+                    <div className="grid md:grid-cols-2 gap-3">
+                        {questions.map((q) => {
+                            const isCorrect = answers[q.id] === q.correct;
+                            const borderStyle = submitted 
+                                ? (isCorrect ? { borderColor: '#22c55e', borderWidth: '2px' } : { borderColor: '#ef4444', borderWidth: '2px' })
+                                : { borderLeftColor: COLORS.brandLightGreen, borderLeftWidth: '4px' };
+
+                            return (
+                                <div key={q.id} className="bg-white p-3 rounded shadow-sm border transition-all" style={borderStyle}>
+                                    <div className="flex justify-between items-start">
+                                        <p className="font-medium text-xs text-gray-800 mb-2 pr-2">{q.text}</p>
+                                        {submitted && (
+                                            <div>
+                                                {isCorrect 
+                                                    ? <CheckCircle className="text-green-500 w-4 h-4" /> 
+                                                    : <AlertCircle className="text-red-500 w-4 h-4" />
+                                                }
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className="flex space-x-4">
+                                        <QuizOption 
+                                            label="True" 
+                                            value="true" 
+                                            selected={answers[q.id] === 'true'} 
+                                            onSelect={() => handleSelect(q.id, 'true')} 
+                                            color={COLORS.brandGreen}
+                                        />
+                                        <QuizOption 
+                                            label="False" 
+                                            value="false" 
+                                            selected={answers[q.id] === 'false'} 
+                                            onSelect={() => handleSelect(q.id, 'false')} 
+                                            color={COLORS.brandDark}
+                                        />
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    <div className="pt-2">
+                        {!submitted ? (
+                            <button 
+                                onClick={() => setSubmitted(true)}
+                                className="text-white font-bold py-2 px-6 rounded shadow hover:opacity-90 transition-colors w-full sm:w-auto text-sm"
+                                style={{ backgroundColor: COLORS.brandDark }}
+                            >
+                                Check answers
+                            </button>
+                        ) : (
+                            <div className={`mt-2 p-2 rounded text-center font-bold text-sm ${getScore() === 4 ? 'bg-green-100 text-green-800' : 'bg-purple-100 text-purple-900'}`}>
+                                <p>Score: {getScore()} / {questions.length} - {getScore() === 4 ? "Perfect!" : "Try again."}</p>
+                                <button onClick={() => { setAnswers({}); setSubmitted(false); }} className="mt-1 text-xs underline opacity-70">
+                                    Reset
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </section>
+            );
+        };
+
+        const QuizOption = ({ label, value, selected, onSelect, color }) => (
+            <label className="flex items-center space-x-1 cursor-pointer group">
+                <div 
+                    className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${selected ? 'bg-transparent' : 'bg-white'}`}
+                    style={{ borderColor: selected ? color : '#d1d5db' }}
+                >
+                    {selected && <div className="w-2 h-2 rounded-full" style={{ backgroundColor: color }}></div>}
+                </div>
+                <input type="radio" className="hidden" value={value} checked={selected} onChange={onSelect} />
+                <span className={`text-xs ${selected ? 'font-bold' : ''}`}>{label}</span>
+            </label>
+        );
+
+        const SectionHeader = ({ icon, title }) => (
+            <div className="flex items-center space-x-2 border-b pb-1" style={{ borderColor: COLORS.brandLight }}>
+                <div className="text-white p-1.5 rounded" style={{ backgroundColor: COLORS.brandDark }}>
+                    {icon}
+                </div>
+                <h3 className="text-lg font-bold" style={{ color: COLORS.brandDark }}>{title}</h3>
             </div>
-            
-            <button onClick={() => toggleReveal('b')} className="text-xs font-semibold flex items-center transition-colors hover:opacity-80" style={{ color: COLORS.brandDark }}>
-              <Eye className="w-3 h-3 mr-1" />
-              {revealed.b ? 'Hide Answer' : 'Reveal Answer'}
-            </button>
+        );
 
-            {revealed.b && (
-              <div className="bg-green-50 p-2 rounded border text-xs text-gray-800 animate-in fade-in" style={{ borderColor: COLORS.brandLightGreen }}>
-                <strong>No.</strong> You cannot share info without individual consent. You must call Mrs. Lee using the email/number on file to verify the request first.
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Scenario C */}
-        <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 hover:shadow-md transition-all" style={{ borderColor: COLORS.accent }}>
-          <div className="flex justify-between items-start mb-2">
-            <h4 className="font-bold text-md" style={{ color: COLORS.brandDark }}>C: The Interpreter</h4>
-            <span className="bg-gray-100 text-gray-700 text-[10px] px-2 py-0.5 rounded font-semibold">Diversity</span>
-          </div>
-          <div className="bg-blue-50 p-2 rounded border border-blue-100 text-gray-700 text-sm mb-3">
-            A patient arrives with a professional interpreter to help communicate.
-          </div>
-          <div className="space-y-2">
-            <div>
-              <p className="font-semibold text-xs text-gray-700 mb-1">What must they do first?</p>
-              <select 
-                className="w-full p-1.5 border border-gray-300 rounded focus:ring-1 focus:outline-none text-xs bg-white"
-                value={scenarioCSelection}
-                onChange={(e) => setScenarioCSelection(e.target.value)}
-              >
-                <option value="">Select action...</option>
-                <option value="driver">Show driver's licence</option>
-                <option value="confidentiality">Sign confidentiality agreement</option>
-                <option value="deposit">Pay deposit</option>
-              </select>
-            </div>
-
-            {scenarioCSelection && (
-              <div className={`p-2 rounded border text-xs animate-in fade-in ${scenarioCSelection === 'confidentiality' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'}`}>
-                {scenarioCSelection === 'confidentiality' ? (
-                  <><strong>Correct!</strong> They must sign a confidentiality agreement.</>
-                ) : (
-                  <><strong>Incorrect.</strong> Think about legal protection.</>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-
-      </div>
-    </section>
-  );
-};
-
-// --- Activity 2: Matching Game ---
-
-const MatchingGame = () => {
-  const definitions = [
-    { text: "Patient's right to control their own info.", type: "Privacy" },
-    { text: "Your duty to protect shared info.", type: "Confidentiality" },
-    { text: "Golden Rule: If not necessary, don't collect.", type: "Privacy" },
-    { text: "Interpreter signing a non-disclosure.", type: "Confidentiality" }
-  ];
-
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [feedback, setFeedback] = useState(null); 
-  const [isComplete, setIsComplete] = useState(false);
-
-  const handleGuess = (type) => {
-    if (isComplete) return;
-
-    if (type === definitions[currentIndex].type) {
-      setFeedback('correct');
-      setTimeout(() => {
-        setFeedback(null);
-        if (currentIndex < definitions.length - 1) {
-          setCurrentIndex(prev => prev + 1);
-        } else {
-          setIsComplete(true);
-        }
-      }, 800);
-    } else {
-      setFeedback('incorrect');
-      setTimeout(() => setFeedback(null), 800);
-    }
-  };
-
-  const resetGame = () => {
-    setCurrentIndex(0);
-    setIsComplete(false);
-    setFeedback(null);
-  };
-
-  return (
-    <section className="space-y-3">
-      <SectionHeader icon={<ArrowLeftRight className="w-4 h-4" />} title="Part 2: Privacy vs. Confidentiality" />
-
-      <div className="bg-white p-4 rounded-lg shadow-md text-center relative overflow-hidden min-h-[180px] flex flex-col justify-center">
-        <div className="absolute top-0 left-0 w-full h-1" style={{ backgroundColor: COLORS.brandLight }}></div>
-
-        {isComplete ? (
-          <div className="animate-in zoom-in duration-300">
-             <CheckCircle className="w-10 h-10 mx-auto mb-2" style={{ color: COLORS.brandGreen }} />
-             <h3 className="text-lg font-bold mb-1">All Matched!</h3>
-             <button onClick={resetGame} className="text-xs underline hover:text-purple-700">Play Again</button>
-          </div>
-        ) : (
-          <div className="transition-all duration-300">
-            <p className="text-xs uppercase tracking-widest font-bold mb-2 text-gray-400">
-              {currentIndex + 1} / {definitions.length}
-            </p>
-            
-            <h4 className="text-lg font-bold mb-4 min-h-[3rem] flex items-center justify-center px-4" style={{ color: COLORS.brandDark }}>
-              "{definitions[currentIndex].text}"
-            </h4>
-
-            <div className="grid grid-cols-2 gap-3 max-w-xs mx-auto">
-              <button 
-                onClick={() => handleGuess('Privacy')}
-                className={`py-2 px-4 rounded border-2 font-bold text-sm transition-all transform hover:-translate-y-0.5 ${feedback === 'incorrect' ? 'animate-shake' : ''}`}
-                style={{ borderColor: COLORS.brandDark, color: COLORS.brandDark }}
-              >
-                Privacy
-              </button>
-              <button 
-                 onClick={() => handleGuess('Confidentiality')}
-                 className={`py-2 px-4 rounded border-2 font-bold text-sm transition-all transform hover:-translate-y-0.5 ${feedback === 'incorrect' ? 'animate-shake' : ''}`}
-                 style={{ borderColor: COLORS.brandGreen, color: COLORS.brandGreen }}
-              >
-                Confidentiality
-              </button>
-            </div>
-
-            {feedback === 'correct' && (
-               <div className="mt-2 font-bold text-sm animate-bounce" style={{ color: COLORS.brandGreen }}>Correct!</div>
-            )}
-             {feedback === 'incorrect' && (
-               <div className="mt-2 font-bold text-sm text-red-500 animate-pulse">Try Again!</div>
-            )}
-          </div>
-        )}
-      </div>
-    </section>
-  );
-};
-
-// --- Activity 3: Quiz ---
-
-const QuizSection = () => {
-  const [answers, setAnswers] = useState({});
-  const [submitted, setSubmitted] = useState(false);
-
-  const questions = [
-    { id: 'q1', text: "If a patient asks for a copy of their own X-rays, we are legally required to give it to them.", correct: 'true' },
-    { id: 'q2', text: "We can use patient email addresses for marketing purposes without asking, as long as they are already patients.", correct: 'false' },
-    { id: 'q3', text: "The \"Golden Rule\": If it isn't necessary for treatment, don't collect it.", correct: 'true' },
-    { id: 'q4', text: "Breaching privacy is just \"bad manners,\" but it is not illegal.", correct: 'false' }
-  ];
-
-  const handleSelect = (qId, val) => {
-    if (submitted) setSubmitted(false); 
-    setAnswers(prev => ({ ...prev, [qId]: val }));
-  };
-
-  const getScore = () => {
-    let score = 0;
-    questions.forEach(q => {
-      if (answers[q.id] === q.correct) score++;
-    });
-    return score;
-  };
-
-  return (
-    <section className="space-y-3">
-      <SectionHeader icon={<CheckSquare className="w-4 h-4" />} title="Part 3: Compliance Checklist" />
-      
-      <div className="grid md:grid-cols-2 gap-3">
-        {questions.map((q) => {
-          const isCorrect = answers[q.id] === q.correct;
-          const borderStyle = submitted 
-             ? (isCorrect ? { borderColor: '#22c55e', borderWidth: '2px' } : { borderColor: '#ef4444', borderWidth: '2px' })
-             : { borderLeftColor: COLORS.brandLightGreen, borderLeftWidth: '4px' };
-
-          return (
-            <div key={q.id} className="bg-white p-3 rounded shadow-sm border transition-all" style={borderStyle}>
-              <div className="flex justify-between items-start">
-                <p className="font-medium text-xs text-gray-800 mb-2 pr-2">{q.text}</p>
-                {submitted && (
-                  <div>
-                    {isCorrect 
-                      ? <CheckCircle className="text-green-500 w-4 h-4" /> 
-                      : <AlertCircle className="text-red-500 w-4 h-4" />
-                    }
-                  </div>
-                )}
-              </div>
-              <div className="flex space-x-4">
-                <QuizOption 
-                  label="True" 
-                  value="true" 
-                  selected={answers[q.id] === 'true'} 
-                  onSelect={() => handleSelect(q.id, 'true')} 
-                  color={COLORS.brandGreen}
-                />
-                <QuizOption 
-                  label="False" 
-                  value="false" 
-                  selected={answers[q.id] === 'false'} 
-                  onSelect={() => handleSelect(q.id, 'false')} 
-                  color={COLORS.brandDark}
-                />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="pt-2">
-        {!submitted ? (
-          <button 
-            onClick={() => setSubmitted(true)}
-            className="text-white font-bold py-2 px-6 rounded shadow hover:opacity-90 transition-colors w-full sm:w-auto text-sm"
-            style={{ backgroundColor: COLORS.brandDark }}
-          >
-            Check answers
-          </button>
-        ) : (
-          <div className={`mt-2 p-2 rounded text-center font-bold text-sm ${getScore() === 4 ? 'bg-green-100 text-green-800' : 'bg-purple-100 text-purple-900'}`}>
-            <p>Score: {getScore()} / {questions.length} - {getScore() === 4 ? "Perfect!" : "Try again."}</p>
-            <button onClick={() => { setAnswers({}); setSubmitted(false); }} className="mt-1 text-xs underline opacity-70">
-              Reset
-            </button>
-          </div>
-        )}
-      </div>
-    </section>
-  );
-};
-
-const QuizOption = ({ label, value, selected, onSelect, color }) => (
-  <label className="flex items-center space-x-1 cursor-pointer group">
-    <div 
-      className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${selected ? 'bg-transparent' : 'bg-white'}`}
-      style={{ borderColor: selected ? color : '#d1d5db' }}
-    >
-      {selected && <div className="w-2 h-2 rounded-full" style={{ backgroundColor: color }}></div>}
-    </div>
-    <input type="radio" className="hidden" value={value} checked={selected} onChange={onSelect} />
-    <span className={`text-xs ${selected ? 'font-bold' : ''}`}>{label}</span>
-  </label>
-);
-
-const SectionHeader = ({ icon, title }) => (
-  <div className="flex items-center space-x-2 border-b pb-1" style={{ borderColor: COLORS.brandLight }}>
-    <div className="text-white p-1.5 rounded" style={{ backgroundColor: COLORS.brandDark }}>
-      {icon}
-    </div>
-    <h3 className="text-lg font-bold" style={{ color: COLORS.brandDark }}>{title}</h3>
-  </div>
-);
-
-export default App;
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
